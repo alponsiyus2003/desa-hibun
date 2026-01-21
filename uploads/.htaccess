@@ -1,0 +1,12 @@
+# Mencegah eksekusi script PHP di direktori uploads
+<FilesMatch "\.(php|phtml|php3|php4|php5|php6|php7|phar|pl|py|cgi|htaccess)$">
+    Require all denied
+</FilesMatch>
+
+# Atur handler untuk file tertentu agar tidak dieksekusi sebagai PHP
+<FilesMatch "\.(jpg|jpeg|png|gif|pdf)$">
+    SetHandler None
+    SetHandler default-handler
+</FilesMatch>
+
+Options -Indexes

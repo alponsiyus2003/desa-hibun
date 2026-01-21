@@ -1,0 +1,708 @@
+<?php
+session_start();
+include('config/db.php');
+?>
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="utf-8">
+	<meta content="width=device-width, initial-scale=1.0" name="viewport">
+	<title>Pengarsipan | Desa Pancaroba</title>
+	<meta content="" name="description">
+	<meta content="" name="keywords">
+	<link rel="icon" type="image/png" href="assets/img/logo-desa.png" />
+	<link href="assets/img/apple-touch-icon.png" rel="apple-touch-icon">
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css">
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css">
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/boxicons/2.1.1/css/boxicons.min.css">
+	<link href="assets/vendor/animate.css/animate.min.css" rel="stylesheet">
+	<link href="assets/vendor/aos/aos.css" rel="stylesheet">
+	<link href="assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+	<link href="assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+	<link href="assets/vendor/boxicons/css/boxicons.min.css" rel="stylesheet">
+	<link href="assets/vendor/glightbox/css/glightbox.min.css" rel="stylesheet">
+	<link href="assets/vendor/remixicon/remixicon.css" rel="stylesheet">
+	<link href="assets/vendor/swiper/swiper-bundle.min.css" rel="stylesheet">
+	<link href="assets/css/style.css" rel="stylesheet">
+	<link href="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/css/lightbox.min.css" rel="stylesheet">
+	<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+	<style>
+		body {
+			font-family: 'Poppins', sans-serif;
+			background-color: #f8f9fa;
+		}
+
+		.section-title {
+			margin-bottom: 40px;
+		}
+
+		.member-img {
+			position: relative;
+			overflow: hidden;
+			margin: 20px auto;
+			width: 150px;
+			height: 150px;
+		}
+
+		.member-img img {
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+			border-radius: 50%;
+			border: 5px solid #fff;
+		}
+
+		.member-info {
+			text-align: center;
+			margin-top: 15px;
+		}
+
+		.member {
+			text-align: center;
+			background: none;
+			padding: 0;
+			border: none;
+		}
+
+		.col-lg-3,
+		.col-md-6 {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+		}
+
+		#contact {
+			background-color: #f8f9fa;
+		}
+
+		#contact .section-title {
+			font-size: 2rem;
+			font-weight: bold;
+			color: #333;
+		}
+
+		#contact h5 {
+			font-size: 1.25rem;
+			color: #007bff;
+		}
+
+		#contact p {
+			color: #555;
+			margin-bottom: 0.5rem;
+		}
+
+		#contact a {
+			color: #007bff;
+			text-decoration: none;
+		}
+
+		#contact a:hover {
+			text-decoration: underline;
+		}
+
+		.section-title {
+			margin: 30px 0;
+			text-align: center;
+		}
+
+		.btn-pengaduan {
+			right: 20px;
+			bottom: 20px;
+			margin-bottom: 0;
+			width: fit-content;
+			position: fixed;
+    		gap: 8px;
+		}
+
+		.form-pengaduan {
+			position: fixed;
+			top: 3%;
+			right: 20px;
+			background-color: #f8f9fa;
+			padding: 20px;
+			box-shadow: 0 0 10px rgba(63, 39, 39, 0.1);
+			z-index: 1000;
+			width: 312px;
+			height: 529px;
+			outline: 5px solid #3c8bff;
+			border-radius: 5px;
+		}
+
+		.form-pengaduan label, .form-control, .form-select {
+			font-size: 14px !important;
+		}
+
+		@media (max-width: 768px) {
+			.form-pengaduan {
+				width: 90%;
+				left: 5%;
+				right: auto;
+				top: auto;
+				bottom: 20px;
+				transform: translateY(0%);
+			}
+		}
+
+		.loading-overlay {
+			position: absolute;
+			top: 0;
+			left: 0;
+			width: 100%;
+			height: 100%;
+			background-color: rgba(255, 255, 255, 0.7);
+			display: flex;
+			justify-content: center;
+			align-items: center;
+			backdrop-filter: blur(5px);
+			-webkit-backdrop-filter: blur(5px);
+			z-index: 1050;
+			transition: opacity 0.3s ease-in-out;
+		}
+
+		.form-blurred {
+			filter: blur(3px);
+			pointer-events: none;
+		}
+	</style>
+</head>
+
+<body>
+	<header id="header" class="fixed-top d-flex align-items-center header-transparent">
+		<div class="container d-flex align-items-center justify-content-between">
+			<div class="logo">
+				<a href="assets/img/logo-desa.png" title="Kab Sanggau">
+					<img src="assets/img/logo-desa.png" alt="" class="img-fluid">
+				</a>
+			</div>
+			<nav id="navbar" class="navbar">
+				<ul>
+					<li><a class="nav-link" href="#">Beranda</a></li>
+					<li><a class="nav-link" href="#about">Profil Desa</a></li>
+					<li><a class="nav-link" href="#team">Listing</a></li>
+					<li><a class="nav-link" href="#team">Berita</a></li>
+					<li><a class="nav-link" href="#team">Belanja</a></li>
+					<li><a class="nav-link" href="#team">Pengaduan</a></li>
+					<li><a class="nav-link" href="login-desa/index.php">Administrasi</a></li>
+				</ul>
+				<i class="bi bi-list mobile-nav-toggle"></i>
+			</nav>
+		</div>
+	</header>
+
+	<section id="hero" class="d-flex flex-column justify-content-end align-items-center">
+		<div id="heroCarousel" data-bs-interval="5000" class="container carousel carousel-fade" data-bs-ride="carousel">
+			<div class="carousel-item active">
+				<div class="carousel-container">
+					<h2 class="animate__animated animate__fadeInDown">Selamat Datang</h2>
+					<p class="animate__animated animate__fadeInUp">Di Sistem Informasi Pengarsipan dan Pelayanan Administrasi Desa Pancaroba</p>
+				</div>
+			</div>
+		</div>
+
+		<svg class="hero-waves" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 24 150 28" preserveAspectRatio="none">
+			<defs>
+				<path id="wave-path" d="M-160 44c30 0 58-18 88-18s 58 18 88 18 58-18 88-18 58 18 88 18 v44h-352z"></path>
+			</defs>
+			<g class="wave1">
+				<use xlink:href="#wave-path" x="50" y="3" fill="rgba(255,255,255, .1)"></use>
+			</g>
+			<g class="wave2">
+				<use xlink:href="#wave-path" x="50" y="0" fill="rgba(255,255,255, .2)"></use>
+			</g>
+			<g class="wave3">
+				<use xlink:href="#wave-path" x="50" y="9" fill="#fff"></use>
+			</g>
+		</svg>
+	</section>
+	<main id="main">
+		<section id="about" class="about">
+			<div class="container">
+				<div class="row">
+					<div class="col-lg-6">
+						<img src="assets/img/logo-desa.png" alt="Logo Desa" class="img-fluid logo-desa">
+					</div>
+					<div class="col-lg-6">
+						<div class="section-title" data-aos="zoom-out">
+							<p>Informasi Desa Pancaroba</p>
+						</div>
+						<div class="row content" data-aos="fade-up">
+							<div class="col-lg-12">
+								<p style="text-align: justify;">
+								Desa Pancaroba, yang terletak di Kecamatan Sungai Ambawang, Kabupaten Kubu Raya, adalah desa yang berkomitmen untuk membangun kehidupan masyarakat yang aman, jujur, berwawasan, dan berkesinambungan. Melalui kerja sama yang harmonis antara pemerintah desa, tokoh masyarakat, dan seluruh elemen warga, Desa Pancaroba bertekad untuk menjalankan pemerintahan yang adil dan transparan, meningkatkan kualitas sumber daya manusia, memperkuat pelayanan publik, serta menjaga kerukunan antarumat beragama demi kemajuan bersama.
+								</p>
+								<ul>
+									<li><i class="ri-time-line"></i><strong>Waktu Operasi Kantor Desa Pancaroba</strong></li>
+									<li>Setiap hari Senin-Jumat pukul 08.00 - 12.00 WIB</li>
+									<li><i class="ri-map-pin-line"></i><strong>Alamat Kantor Desa Pancaroba</strong></li>
+									<li>Jl. Trans Kalimantan, Desa Pancaroba, Kec. Sungai Ambawang, Kabupaten Kubu Raya, Kalimantan Barat</li>
+									<li><i class="ri-customer-service-2-line"></i><strong>Layanan</strong></li>
+									<li>- Arsip Data Surat</li>
+									<li>- Pengajuan Surat Surat</li>
+									<li>- Pengurusan Keamanan Rakyat</li>
+								</ul>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<!-- <section id="services" class="services">
+			<div class="container">
+				<div class="section-title" data-aos="zoom-out">
+					<h2>Pelayanan Desa</h2>
+					<p>Pengiriman dan Pengajuan Surat</p>
+				</div>
+				<div class="row" style="margin-left: 20%;">
+					<div class="col-lg-3 col-md-4">
+						<div class="icon-box">
+							<div class="icon"><i class="bi bi-briefcase" style="color: #ff689b;"></i></div>
+							<h4 class="title"><a href="layanan/kirim_surat/index.php">KIrim Surat</a></h4>
+						</div>
+					</div>
+					<div class="col-lg-3 col-md-4">
+						<div class="icon-box" data-aos-delay="100">
+							<div class="icon"><i class="bi bi-envelope" style="color:blue;"></i></div>
+							<h4 class="title"><a href="">Ajukan Surat</a></h4>
+						</div>
+					</div>
+					<div class="col-lg-3 col-md-4">
+						<div class="icon-box" data-aos-delay="300">
+							<div class="icon"><i class="bi bi-binoculars" style="color:#41cf2e;"></i></div>
+							<h4 class="title"><a href="">Surat Keluar</a></h4>
+						</div>
+					</div>
+				</div>
+			</div>
+		</section> -->
+
+		<section id="team" class="team">
+			<div class="section-title text-center" data-aos="zoom-out">
+				<p>Perangkat Desa Hibun</p>
+			</div>
+			<div class="row">
+				<div class="col-lg-3 col-md-6 d-flex align-items-stretch">
+					<div class="member" data-aos="fade-up" data-aos-delay="100">
+						<a href="./assets/img/team/kades1.jpg" data-lightbox="team">
+							<div class="member-img">
+								<img src="./assets/img/team/kades1.jpg" class="img-fluid" alt="">
+							</div>
+						</a>
+						<div class="member-info">
+							<h4>Donatus</h4>
+							<span>Kepala Desa</span>
+						</div>
+					</div>
+				</div>
+
+				<div class="col-lg-3 col-md-6 d-flex align-items-stretch">
+					<div class="member" data-aos="fade-up" data-aos-delay="200">
+						<a href="./assets/img/team/sekdes.png" data-lightbox="team">
+							<div class="member-img">
+								<img src="./assets/img/team/sekdes.png" class="img-fluid" alt="">
+							</div>
+						</a>
+						<div class="member-info">
+							<h4>Colum</h4>
+							<span>Sekretaris Desa</span>
+						</div>
+					</div>
+				</div>
+
+				<div class="col-lg-3 col-md-6 d-flex align-items-stretch">
+					<div class="member" data-aos="fade-up" data-aos-delay="300">
+						<a href="assets/img/team/kaurumum.jpg" data-lightbox="team">
+							<div class="member-img">
+								<img src="assets/img/team/kaurumum.jpg" class="img-fluid" alt="">
+							</div>
+						</a>
+						<div class="member-info">
+							<h4>Mitha Prima</h4>
+							<span>Kepala Urusan Umum</span>
+						</div>
+					</div>
+				</div>
+
+				<div class="col-lg-3 col-md-6 d-flex align-items-stretch">
+					<div class="member" data-aos="fade-up" data-aos-delay="400">
+						<a href="assets/img/team/kauruang.jpg" data-lightbox="team">
+							<div class="member-img">
+								<img src="assets/img/team/kauruang.jpg" class="img-fluid" alt="">
+							</div>
+						</a>
+						<div class="member-info">
+							<h4>Yulius Roni</h4>
+							<span>Kepala Urusan Keuangan</span>
+						</div>
+					</div>
+				</div>
+
+				<div class="col-lg-3 col-md-6 d-flex align-items-stretch">
+					<div class="member" data-aos="fade-up" data-aos-delay="500">
+						<a href="assets/img/team/kasipem.jpg" data-lightbox="team">
+							<div class="member-img">
+								<img src="assets/img/team/kasipem.jpg" class="img-fluid" alt="">
+							</div>
+						</a>
+						<div class="member-info">
+							<h4>Felisianus Bernad</h4>
+							<span>Kepala Seksi Pemerintahan</span>
+						</div>
+					</div>
+				</div>
+
+				<div class="col-lg-3 col-md-6 d-flex align-items-stretch">
+					<div class="member" data-aos="fade-up" data-aos-delay="600">
+						<a href="assets/img/team/ekbang.jpg" data-lightbox="team">
+							<div class="member-img">
+								<img src="assets/img/team/ekbang.jpg" class="img-fluid" alt="">
+							</div>
+						</a>
+						<div class="member-info">
+							<h4>Libertus Pardi</h4>
+							<span>Kepala Seksi Ekonomi Pembangunan</span>
+						</div>
+					</div>
+				</div>
+
+				<div class="col-lg-3 col-md-6 d-flex align-items-stretch">
+					<div class="member" data-aos="fade-up" data-aos-delay="700">
+						<a href="assets/img/team/kawilsedoya.jpg" data-lightbox="team">
+							<div class="member-img">
+								<img src="assets/img/team/kawilsedoya.jpg" class="img-fluid" alt="">
+							</div>
+						</a>
+						<div class="member-info">
+							<h4>Anastasia Demi</h4>
+							<span>Kepala Wilayah Dusun Sedoya (Kawil)</span>
+						</div>
+					</div>
+				</div>
+
+				<div class="col-lg-3 col-md-6 d-flex align-items-stretch">
+					<div class="member" data-aos="fade-up" data-aos-delay="700">
+						<a href="assets/img/team/Loren.jpg" data-lightbox="team">
+							<div class="member-img">
+								<img src="assets/img/team/Loren.jpg" class="img-fluid" alt="">
+							</div>
+						</a>
+						<div class="member-info">
+							<h4>Lorensius</h4>
+							<span>Kepala Wilayah Dusun Bansu (Kawil)</span>
+						</div>
+					</div>
+				</div>
+
+				<div class="col-lg-3 col-md-6 d-flex align-items-stretch">
+					<div class="member" data-aos="fade-up" data-aos-delay="700">
+						<a href="assets/img/team/kawilserosat.jpg" data-lightbox="team">
+							<div class="member-img">
+								<img src="assets/img/team/kawilserosat.jpg" class="img-fluid" alt="">
+							</div>
+						</a>
+						<div class="member-info">
+							<h4>Jannus Butar Butar</h4>
+							<span>Kepala Wilayah Dusun Serosat (Kawil)</span>
+						</div>
+					</div>
+				</div>
+
+				<div class="col-lg-3 col-md-6 d-flex align-items-stretch">
+					<div class="member" data-aos="fade-up" data-aos-delay="700">
+						<a href="assets/img/team/kawilengkalet.jpg" data-lightbox="team">
+							<div class="member-img">
+								<img src="assets/img/team/kawilengkalet.jpg" class="img-fluid" alt="">
+							</div>
+						</a>
+						<div class="member-info">
+							<h4>Honorius</h4>
+							<span>Kepala Wilayah Dusun Engkalet (Kawil)</span>
+						</div>
+					</div>
+				</div>
+
+				<div class="col-lg-3 col-md-6 d-flex align-items-stretch">
+					<div class="member" data-aos="fade-up" data-aos-delay="700">
+						<a href="assets/img/team/mawang.jpg" data-lightbox="team">
+							<div class="member-img">
+								<img src="assets/img/team/mawang.jpg" class="img-fluid" alt="">
+							</div>
+						</a>
+						<div class="member-info">
+							<h4>Lazarus Laten</h4>
+							<span>Kepala Wilayah Dusun Mawang (Kawil)</span>
+						</div>
+					</div>
+				</div>
+
+				<div class="col-lg-3 col-md-6 d-flex align-items-stretch">
+					<div class="member" data-aos="fade-up" data-aos-delay="700">
+						<a href="assets/img/team/musan.jpg" data-lightbox="team">
+							<div class="member-img">
+								<img src="assets/img/team/musan.jpg" class="img-fluid" alt="">
+							</div>
+						</a>
+						<div class="member-info">
+							<h4>Akelius</h4>
+							<span>Kepala Wilayah Dusun Musan (Kawil)</span>
+						</div>
+					</div>
+				</div>
+
+				<div class="col-lg-3 col-md-6 d-flex align-items-stretch">
+					<div class="member" data-aos="fade-up" data-aos-delay="700">
+						<a href="assets/img/team/lino.jpg" data-lightbox="team">
+							<div class="member-img">
+								<img src="assets/img/team/lino.jpg" class="img-fluid" alt="">
+							</div>
+						</a>
+						<div class="member-info">
+							<h4>Yanuli Nazara</h4>
+							<span>Kepala Wilayah Dusun Tunas Lino (Kawil)</span>
+						</div>
+					</div>
+				</div>
+			</div>
+		</section>
+	</main><!-- End #main -->
+
+	<section id="contact" class="py-5" style="background-color: lightblue;">
+		<div class="container">
+			<h2 class="section-title mb-5">Kontak</h2>
+			<div class="row">
+				<div class="col-md-4">
+					<h5>Alamat</h5>
+					<p>Jl. Trans Kalimantan, Pancaroba, Kec. Sungai Ambawang, Kabupaten Kubu Raya, Kalimantan Barat 78393</p>
+					<h5>Email</h5>
+					<p><a href="mailto:info@sdn11sangku.sch.id">info@desapancaroba.id</a></p>
+					<h5>Telepon</h5>
+					<p><a href="tel:1234567890">(123) 456-7890</a></p>
+				</div>
+				<div class="col-md-6">
+					<div class="map-container">
+						<iframe
+							src="https://www.google.com/maps/embed?pb=!1m16!1m12!1m3!1d255348.33619227237!2d109.34377540612499!3d-0.030555004623958392!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!2m1!1sPancaroba!5e0!3m2!1sid!2sid!4v1747021087851!5m2!1sid!2sid" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+							width="250%"
+							height="350"
+							style="border:0;"
+							allowfullscreen=""
+							loading="lazy"
+							referrerpolicy="no-referrer-when-downgrade">
+						</iframe>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<!-- ======= Footer ======= -->
+	<footer id="footer">
+		<div class="container">
+			<h3>Desa Pancaroba</h3>
+			<div class="copyright">
+				&copy; Copyright <strong><span>Kantor Desa Pancaroba</span></strong>. All Rights Reserved
+			</div>
+		</div>
+	</footer><!-- End Footer -->
+
+	<a href="#" class="back-to-top d-flex align-items-center justify-content-center"><i class="bi bi-arrow-up-short"></i></a>
+	<button class="btn btn-primary px-3 py-2 d-flex align-items-center btn-pengaduan">
+		<i class="ri-mail-add-line" style="font-size: 20px;"></i>
+		<span class="fw-bold">Pengaduan</span>
+	</button>
+	<div class="form-pengaduan overflow-auto d-none">
+		<form>
+			<div class="mb-2">
+				<label for="nama" class="form-label">Nama <span class="text-danger">*</span></label>
+				<input type="text" class="form-control" id="nama" name="nama" required>
+			</div>
+			<div class="mb-2">
+				<label for="telepon" class="form-label">Nomor Telepon/WA <span class="text-danger">*</span></label>
+				<input type="tel" class="form-control" id="telepon" name="telepon" required>
+			</div>
+			<div class="mb-2">
+				<label for="kategori" class="form-label">Kategori Pengaduan <span class="text-danger">*</span></label>
+				<select class="form-select" id="kategori" name="kategori" required>
+				<option value="pilih">Pilih kategori pengaduan</option>
+				<option value="kebersihan">Kebersihan</option>
+				<option value="infrastruktur">Infrastruktur</option>
+				<option value="pelayanan">Pelayanan</option>
+				</select>
+			</div>
+			<div class="mb-2">
+				<label for="pengaduan" class="form-label">Pengaduan <span class="text-danger">*</span></label>
+				<textarea class="form-control" id="pengaduan" name="pengaduan" rows="4" cols="50" required></textarea>
+			</div>
+			<div class="mb-2">
+				<label for="lampiran" class="form-label">Lampiran (Foto/PDF jika ada)</label>
+				<input type="file" class="form-control" id="lampiran" name="lampiran">
+			</div>
+			<button type="submit" class="btn btn-primary">Kirim</button>
+		</form>
+
+		<div class="loading-overlay d-none">
+			<div class="spinner-border text-primary" role="status">
+			  <span class="visually-hidden">Loading...</span>
+			</div>
+		</div>
+	</div>
+
+	<!-- Vendor JS Files -->
+	<script src="assets/vendor/aos/aos.js"></script>
+	<script src="assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+	<script src="assets/vendor/glightbox/js/glightbox.min.js"></script>
+	<script src="assets/vendor/isotope-layout/isotope.pkgd.min.js"></script>
+	<script src="assets/vendor/swiper/swiper-bundle.min.js"></script>
+	<script src="assets/vendor/php-email-form/validate.js"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+	<!-- CSS Magnific Popup -->
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/magnific-popup.js/1.1.0/magnific-popup.min.css">
+
+	<!-- JavaScript Magnific Popup -->
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/js/lightbox.min.js"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/magnific-popup.js/1.1.0/jquery.magnific-popup.min.js"></script>
+
+	<script>
+		AOS.init();
+	</script>
+	<script>
+		window.addEventListener('scroll', function() {
+			var header = document.getElementById('header');
+			var navbar = document.getElementById('navbar');
+			if (window.scrollY > 0) {
+				header.classList.add('header-scrolled');
+				navbar.classList.add('navbar-scrolled');
+			} else {
+				header.classList.remove('header-scrolled');
+				navbar.classList.remove('navbar-scrolled');
+			}
+		});
+	</script>
+	<script>
+		$(document).ready(function() {
+			$('.logo a').magnificPopup({
+				type: 'image',
+				closeOnContentClick: true,
+				closeBtnInside: false,
+				fixedContentPos: true,
+				mainClass: 'mfp-no-margins mfp-with-zoom', // class to remove default margin from left and right side
+				image: {
+					verticalFit: true
+				},
+				zoom: {
+					enabled: true,
+					duration: 300 // don't foget to change the duration also in CSS
+				}
+			});
+		});
+	</script>
+    <script>
+		$(document).ready(function() {
+		  	const floatingElement = $('.form-pengaduan');
+			const triggerButton = $('.btn-pengaduan');
+			const loadingOverlay = $('.loading-overlay');
+    		const pengaduanForm = $('.form-pengaduan');
+
+			var clickOutsideHandler = function(event) {
+				console.log(event.target);
+				if (
+					!floatingElement.is(event.target) 
+					&& !triggerButton.is(event.target) 
+					&& floatingElement.has(event.target).length === 0 
+					&& !floatingElement.hasClass('d-none')
+				) 
+				{
+					floatingElement.addClass('d-none');
+					$(document).off('click', clickOutsideHandler);
+				}
+			}
+
+			triggerButton.click(function(event) {
+				event.stopPropagation();
+
+				if (floatingElement.hasClass('d-none')) {
+					floatingElement.removeClass('d-none');
+					$(document).on('click', clickOutsideHandler);
+				} else {
+					floatingElement.addClass('d-none');
+					$(document).off('click', clickOutsideHandler);
+				}
+			});
+
+			$('.form-pengaduan').on('submit', function(event) {
+				event.preventDefault(); // Mencegah form dari submit default (refresh halaman)
+
+				// Tampilkan overlay loading
+				loadingOverlay.removeClass('d-none').addClass('d-flex');
+				// Opsional: Tambahkan kelas blur ke form itu sendiri (jika backdrop-filter tidak cukup)
+				// floatingElement.addClass('form-blurred');
+
+				// Simulasi proses pengiriman data (misalnya dengan AJAX)
+				console.log("Mengirim data...");
+				setTimeout(() => { // Simulasi delay jaringan
+					// Setelah proses selesai (misal, AJAX success/error)
+					console.log("Data terkirim!");
+
+					// Sembunyikan overlay loading
+					loadingOverlay.removeClass('d-flex').addClass('d-none');
+					// Opsional: Hapus kelas blur
+					// floatingElement.removeClass('form-blurred');
+
+					// Opsional: Sembunyikan formulir setelah pengiriman berhasil
+					floatingElement.addClass('d-none');
+					$(document).off('click', clickOutsideHandler);
+
+					// Reset form jika diperlukan
+					pengaduanForm[0].reset();
+
+					// Lanjutkan dengan pengiriman data yang sebenarnya ke server di sini
+					// contoh: $.ajax({ ... });
+				}, 2000); // Simulasi 2 detik loading
+			});
+		});
+    </script>
+
+</body>
+
+</html>
+
+<!-- CSS: Floating Hover Widget -->
+<style>
+.widget-pengunjung {
+  position: fixed;
+  bottom: 100px;
+  left: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  transition: all 0.3s ease;
+}
+
+.widget-pengunjung .icon {
+  background-color: #33346a;
+  padding: 12px;
+  border-top-right-radius: 8px;
+  border-bottom-right-radius: 8px;
+  cursor: pointer;
+}
+
+.widget-pengunjung .content {
+  background-color: #f8f9fa;
+  padding: 10px 15px;
+  border-radius: 0 8px 8px 0;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  transform: translateX(-100%);
+  opacity: 0;
+  transition: all 0.3s ease;
+  min-width: 200px;
+}
+
+.widget-pengunjung.open .content {
+  transform: translateX(0);
+  opacity: 1;
+}
+</style>
